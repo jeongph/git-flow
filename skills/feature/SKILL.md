@@ -77,7 +77,8 @@ feature/42-oauth-login
 - 한글 제목은 영문으로 옮긴다 (브랜치명은 코드에 준한다)
 - 이미 존재하는 브랜치명이면 알리고 다시 묻는다
   ```bash
-  git branch -a --format='%(refname:short)' | grep -x 'feature/<name>'
+  git fetch --prune
+  git branch -a --format='%(refname:short)' | grep -xE '(origin/)?feature/<name>'
   ```
 
 확정 전 사용자에게 보여주고 확인받는다.

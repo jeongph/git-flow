@@ -25,7 +25,7 @@ Finishing a Git Flow branch involves merging, tagging, and merging changes back 
 | Branching a hotfix off `develop` | Unreleased features ship to production alongside the fix |
 | Merging with `--squash` | Release and hotfix boundaries vanish from history |
 
-This plugin runs the procedure and blocks those four with hooks.
+This plugin runs the procedure in order. Hooks also block hotfix branches cut from `develop` and `--squash` merges, along with direct commits to `main` and `develop` and release tags on non-`main` commits.
 
 ## Install
 
@@ -149,8 +149,8 @@ Release tags belong on merged main commits only. main is the single source of tr
 for what is running in production; break that and you lose both your rollback anchor
 and your hotfix base.
 
-  git checkout main && git pull    # fetch the merge commit first
-  git tag -a <version>             # then tag it
+  git checkout main && git pull          # fetch the merge commit first
+  git tag -a <version> -m "<version>"    # then tag it
 ```
 
 Four things are blocked:
@@ -163,8 +163,10 @@ Four things are blocked:
 **Turning it off** — legitimate exceptions exist, such as initial setup or correcting a misplaced tag.
 
 ```sh
-GIT_FLOW_GUARD=off git commit -m "..."
+GIT_FLOW_GUARD=off claude
 ```
+
+The hook reads Claude Code's own environment. Prefixing a single command, as in `GIT_FLOW_GUARD=off git commit`, does not turn it off, so set the variable when you start Claude Code.
 
 **Limits** — the hook inspects Bash command strings. It guards against mistakes; it is not access control. Pair it with [branch protection rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) when you need real enforcement.
 

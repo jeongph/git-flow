@@ -44,7 +44,7 @@ Git Flow 브랜치 모델의 규칙과 판단 기준이다. 어디서 분기하�
 git merge --no-ff release/v1.2.0
 
 # 2. 머지된 그 커밋에 태그
-git tag -a v1.2.0
+git tag -a v1.2.0 -m "v1.2.0"
 
 # 3. develop으로 back-merge
 git merge --no-ff release/v1.2.0
@@ -60,7 +60,7 @@ PR로 머지하는 경우 함정이 하나 있다. **머지 커밋은 원격에�
 ```sh
 git checkout main
 git pull            # 이 줄이 빠지면 태그가 엉뚱한 커밋을 가리킨다
-git tag -a v1.2.0
+git tag -a v1.2.0 -m "v1.2.0"
 git push origin v1.2.0
 ```
 

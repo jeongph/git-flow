@@ -62,7 +62,7 @@ hotfix는 계획 외 릴리스이므로 PATCH를 올린다.
 
 ```bash
 git fetch --tags
-git describe --tags --abbrev=0     # 예: v1.2.0 → v1.2.1
+git describe --tags --abbrev=0 origin/main     # 예: v1.2.0 → v1.2.1
 ```
 
 태그가 없으면 버전을 묻지 않고 넘어간다. 태그 없는 repo라면 `finish` 단계에서 다시 판단한다.
