@@ -27,13 +27,19 @@ git branch --show-current
 | `feature/*` | feature |
 | `release/*` | release |
 | `hotfix/*` | hotfix |
-| `main` · `develop` | **중단** |
+| `main` · `develop` | 이어서 할 release나 hotfix를 찾는다 (아래) |
 | 그 외 | **중단** |
 
-`main`이나 `develop` 브랜치에 있거나 Git Flow 브랜치가 아니면 중단하고 알린다. 임의로 브랜치를 만들지 않는다.
+태그 단계(3-C)를 거치면 `main`에 있게 되고, 머지할 때 `--delete-branch`를 쓰면 작업 브랜치가 없다. 그래서 `main`이나 `develop`에서는 최근에 `main`으로 머지한 release나 hotfix가 있는지 본다.
+
+```bash
+gh pr list --state merged --base main --limit 5 --json number,headRefName,mergedAt,mergeCommit
+```
+
+태그나 back-merge가 남은 `release/*`나 `hotfix/*`가 있으면 어느 브랜치를 이어서 할지 확인받고, 그 이름을 `<branch>`로 써서 단계 2로 간다. 없으면 중단하고 알린다. Git Flow 브랜치가 아닐 때도 중단한다. 임의로 브랜치를 만들지 않는다.
 
 ```
-현재 main 브랜치입니다. finish는 feature, release, hotfix 브랜치에서 실행합니다.
+현재 main 브랜치이고 이어서 할 release나 hotfix가 없습니다. finish는 feature, release, hotfix 브랜치에서 실행합니다.
 ```
 
 ---
@@ -180,7 +186,8 @@ git push origin v1.3.0
 back-merge 대상을 정한다.
 
 ```bash
-git branch -a --format='%(refname:short)' | grep 'release/'
+git fetch --prune      # 원격에서 지운 release 브랜치를 목록에서 뺀다
+git branch -r --no-merged origin/main --format='%(refname:short)' | grep '^origin/release/'     # 아직 main에 머지하지 않은 것만
 ```
 
 | 조건 | back-merge 대상 |

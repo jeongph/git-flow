@@ -45,7 +45,7 @@ git branch -a --format='%(refname:short)'
 
 ```bash
 git fetch --tags
-git describe --tags --abbrev=0     # 마지막 릴리스 태그
+git describe --tags --abbrev=0 origin/main     # 마지막 릴리스 태그 (태그는 main 커밋에 붙는다)
 ```
 
 태그가 하나도 없으면 **추론하지 않고 묻는다.**
@@ -57,7 +57,7 @@ git describe --tags --abbrev=0     # 마지막 릴리스 태그
 ### 2-2. 커밋 수집
 
 ```bash
-git log <마지막태그>..develop --pretty=format:'%s%n%b%n---'
+git log <마지막태그>..origin/develop --pretty=format:'%s%n%b%n---'
 ```
 
 ### 2-3. 타입별 SemVer 영향 집계
@@ -139,7 +139,7 @@ git checkout -b release/<version>
 release/v1.3.0 브랜치를 만들었습니다.
 
   분기점  develop (<SHA 7자리>)
-  범위    v1.2.0..develop 커밋 14건
+  범위    v1.2.0..origin/develop 커밋 14건
 
 이 브랜치에서 할 일:
   - 버전 번호와 메타데이터 확정

@@ -39,23 +39,28 @@ git repo가 아니면 중단한다. `fetch`가 실패해도 진단은 계속하�
 ### 2-2. 분기점이 올바른가
 
 ```bash
-git merge-base --is-ancestor origin/main <branch>      # main 조상 여부
-git merge-base --is-ancestor origin/develop <branch>   # develop 조상 여부
+d=$(git merge-base origin/develop <branch>)
+m=$(git merge-base origin/main <branch>)
+if [ "$d" = "$m" ]; then echo "같음"
+elif git merge-base --is-ancestor "$m" "$d"; then echo "develop에서 분기"
+else echo "main에서 분기"; fi
 ```
+
+"같음"이면 분기점이 `main`과 `develop`에 모두 있어 어느 쪽인지 가릴 수 없다. 이때 딸려 온 미출시 변경은 없으므로 경고하지 않는다. 이미 `main`에 머지한 브랜치는 이 명령으로 판정하지 않는다.
 
 | 타입 | 올바른 분기점 |
 |---|---|
 | `feature/*`, `release/*` | `develop` |
 | `hotfix/*` | `main` |
 
-`hotfix`가 `develop`을 조상으로 가지면 **미출시 변경이 딸려 있을 수 있다.** 경고한다.
+`hotfix`가 `develop`에서 분기했으면 **미출시 변경이 딸려 있을 수 있다.** 경고한다.
 
 ### 2-3. 미완료 back-merge
 
-`main`에 있는데 `develop`에 없는 커밋을 찾는다. 이것이 back-merge 누락의 신호다.
+`main`에 있는데 `develop`에 없는 커밋을 찾는다. 이것이 back-merge 누락의 신호다. `main`의 머지 커밋은 back-merge를 마쳐도 `develop`에 없으므로 뺀다.
 
 ```bash
-git log origin/develop..origin/main --oneline
+git log origin/develop..origin/main --no-merges --oneline
 ```
 
 결과가 있으면 어떤 릴리스나 hotfix가 `develop`에 반영되지 않았는지 보고한다.
@@ -89,8 +94,8 @@ git branch -a --format='%(refname:short) %(committerdate:relative)' | grep -E '(
   변경     커밋하지 않은 파일 없음
 
 진단
-  [경고] main에 있고 develop에 없는 커밋 2건
-         a1b2c3d  Merge pull request #55 from hotfix/npe-on-login
+  [경고] main에 있고 develop에 없는 커밋 1건
+         a1b2c3d  fix: 로그인할 때 나는 NPE 수정
          → hotfix/npe-on-login의 develop back-merge가 누락된 것으로 보입니다
 
   [정상] 릴리스 태그 5건 모두 main에 있음

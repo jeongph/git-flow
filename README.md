@@ -28,7 +28,7 @@ Git Flow의 완료 절차는 병합, 태그 생성, `develop`에 변경 반영 �
 | hotfix를 `develop`에서 분기 | 미출시 기능이 운영에 함께 배포 |
 | `--squash` 머지 | 릴리스와 hotfix 경계가 히스토리에서 소실 |
 
-이 플러그인은 절차를 실행하고, 위 네 가지를 훅으로 차단합니다.
+이 플러그인은 절차를 순서대로 실행합니다. `develop`에서 hotfix 분기와 `--squash` 머지는 훅으로도 차단하고, `main`과 `develop`에 직접 커밋하는 것과 `main`이 아닌 커밋에 릴리스 태그를 붙이는 것도 함께 막습니다.
 
 ## 설치
 
@@ -151,8 +151,8 @@ $ git tag -a v1.3.0        # release/v1.3.0 브랜치에서
 릴리스 태그는 머지된 main 커밋에만 붙는다. main은 '지금 운영에 무엇이 떠 있는가'를
 알려 주는 유일한 기준이다. 여기가 어긋나면 롤백 기준점과 hotfix 분기점이 함께 무너진다.
 
-  git checkout main && git pull    # 머지 커밋을 받아온 뒤
-  git tag -a <버전>                 # 그 커밋에 붙인다
+  git checkout main && git pull          # 머지 커밋을 받아온 뒤
+  git tag -a <버전> -m "<버전>"          # 그 커밋에 붙인다
 ```
 
 차단 대상은 네 가지입니다.
@@ -165,8 +165,10 @@ $ git tag -a v1.3.0        # release/v1.3.0 브랜치에서
 **끄기**: 초기 셋업이나 잘못 붙은 태그를 고칠 때처럼 훅을 꺼야 하는 경우도 있습니다.
 
 ```sh
-GIT_FLOW_GUARD=off git commit -m "..."
+GIT_FLOW_GUARD=off claude
 ```
+
+훅은 Claude Code의 환경 변수를 읽습니다. `GIT_FLOW_GUARD=off git commit`처럼 명령 앞에 붙이면 꺼지지 않으므로, Claude Code를 시작할 때 설정합니다.
 
 **한계**: 훅은 Bash 명령 문자열을 검사합니다. 실수를 막는 도구이지 권한 통제 수단이 아닙니다. 강제가 필요하면 [브랜치 보호 규칙](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)을 함께 쓰십시오.
 
